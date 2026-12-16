@@ -10,6 +10,7 @@ const TABS = [
   { href: "/accounts", label: "Accounts" },
   { href: "/rates", label: "Rates" },
   { href: "/cards", label: "Category cards" },
+  { href: "/scan", label: "Scan station" },
 ];
 
 // Admin header and page frame. /game (the laser target game) renders bare with its own look, and
