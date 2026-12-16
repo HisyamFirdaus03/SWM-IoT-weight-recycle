@@ -69,6 +69,7 @@ function migrate() {
   `);
 
   migrateGame();
+  migrateScans();
 
   // Added with the editable Rates page: when each rate was last changed (NULL = SWM's original).
   const catCols = db.prepare("PRAGMA table_info(categories)").all() as { name: string }[];
@@ -236,4 +237,19 @@ export function accountTotalRp(accountNo: string): number {
     .prepare("SELECT COALESCE(SUM(rp_earned), 0) AS total FROM transactions WHERE account_no = ?")
     .get(accountNo) as { total: number };
   return Math.round(row.total * 100) / 100;
+}
+
+// Scan station: a USB QR scanner on a laptop (the /scan page) hands each scanned code to a scale.
+// The scale collects it with GET /api/device/scan. consumed_at is set once a scale has taken it.
+function migrateScans() {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS scans (
+      id          INTEGER PRIMARY KEY AUTOINCREMENT,
+      device_id   TEXT NOT NULL REFERENCES devices(id),
+      code        TEXT NOT NULL,
+      created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+      consumed_at TEXT
+    );
+    CREATE INDEX IF NOT EXISTS scans_pending ON scans(device_id, consumed_at);
+  `);
 }
