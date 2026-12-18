@@ -12,6 +12,7 @@ const TABS = [
   { href: "/cards", label: "Category cards" },
   { href: "/scan", label: "Scan station" },
   { href: "/peserta", label: "Peserta" },
+  { href: "/sasaran", label: "Sasaran" },
   { href: "/export", label: "Export" },
 ];
 

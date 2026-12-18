@@ -71,6 +71,7 @@ function migrate() {
   migrateGame();
   migrateScans();
   migrateParticipants();
+  migrateSettings();
 
   // Added with the editable Rates page: when each rate was last changed (NULL = SWM's original).
   const catCols = db.prepare("PRAGMA table_info(categories)").all() as { name: string }[];
@@ -261,6 +262,17 @@ function migrateParticipants() {
     CREATE TABLE IF NOT EXISTS participant_counts (
       day        TEXT PRIMARY KEY,
       count      INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT
+    );
+  `);
+}
+
+// Small editable settings (lib/settings.ts), e.g. the event board's targets from the /sasaran page.
+function migrateSettings() {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS settings (
+      key        TEXT PRIMARY KEY,
+      value      TEXT NOT NULL,
       updated_at TEXT
     );
   `);

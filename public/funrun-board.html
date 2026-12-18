@@ -546,9 +546,22 @@ async function poll() {
     const res = await fetch('/api/board?' + p, { cache: 'no-store' });
     if (!res.ok) return;
     const b = await res.json();
+    applyTargets(b.targets);
     applyStats(b.attendance, b.kg, !loaded);
     loaded = true;
   } catch (e) { /* network blip: keep the last numbers, try again next tick */ }
+}
+// Targets from the /sasaran page, picked up live. A target given in the URL stays fixed.
+function applyTargets(t) {
+  if (!t) return;
+  if (!qs.has('sasaranKg') && t.kg > 0 && t.kg !== P.targetKg) {
+    P.targetKg = t.kg;
+    $('kgGoal').textContent = P.targetKg.toLocaleString('en-MY');
+  }
+  if (!qs.has('sasaranPeserta') && t.peserta > 0 && t.peserta !== P.targetPeserta) {
+    P.targetPeserta = t.peserta;
+    $('attGoal').textContent = P.targetPeserta.toLocaleString('en-MY');
+  }
 }
 function demoTick() {
   const join = Math.random() < 0.6 ? 1 + Math.floor(Math.random() * 3) : 0;
