@@ -70,6 +70,7 @@ function migrate() {
 
   migrateGame();
   migrateScans();
+  migrateParticipants();
 
   // Added with the editable Rates page: when each rate was last changed (NULL = SWM's original).
   const catCols = db.prepare("PRAGMA table_info(categories)").all() as { name: string }[];
@@ -251,5 +252,16 @@ function migrateScans() {
       consumed_at TEXT
     );
     CREATE INDEX IF NOT EXISTS scans_pending ON scans(device_id, consumed_at);
+  `);
+}
+
+// Event-day participant count from the /peserta page (lib/participants.ts): one row per Malaysian day.
+function migrateParticipants() {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS participant_counts (
+      day        TEXT PRIMARY KEY,
+      count      INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT
+    );
   `);
 }

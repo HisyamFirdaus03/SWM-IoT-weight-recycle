@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { getParticipants } from "@/lib/participants";
 
 // Public feed for the event board (public/funrun-board.html). Anonymous on purpose: the board is
 // shown on a big screen, so it gets totals and item/kg/RP per weighing, never names or account numbers.
@@ -45,7 +46,8 @@ export async function GET(req: Request) {
   return Response.json(
     {
       since: since.replace(" ", "T") + "Z",
-      attendance: totals.people,
+      // Staff count on /peserta wins once anyone has started it today; otherwise people who weighed.
+      attendance: getParticipants() ?? totals.people,
       kg: Math.round(totals.kg * 10) / 10,
       latest: latest.map((r) => ({
         id: r.id,
